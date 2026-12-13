@@ -553,6 +553,31 @@
         "time": "2026-12-13T08:00:51.146Z",
         "type": "INFO",
         "message": "27623c2860251ab3 Connected"
+      },
+      {
+        "time": "2026-12-13T08:03:14.887Z",
+        "type": "INFO",
+        "message": "27623c2860251ab3 Disconnected"
+      },
+      {
+        "time": "2026-12-13T08:03:46.203Z",
+        "type": "INFO",
+        "message": "device_1413021489 Connected"
+      },
+      {
+        "time": "2026-12-13T08:03:46.247Z",
+        "type": "INFO",
+        "message": "device_1413021489 Notification Recieved"
+      },
+      {
+        "time": "2026-12-13T08:03:46.255Z",
+        "type": "INFO",
+        "message": "device_1413021489 Notification Recieved"
+      },
+      {
+        "time": "2026-12-13T08:03:46.256Z",
+        "type": "INFO",
+        "message": "device_1413021489 Notification Recieved"
       }
     ],
     "ipLog": []
@@ -561,7 +586,22 @@
     {
       "clientID": "27623c2860251ab3",
       "firstSeen": "2026-12-13T07:14:05.608Z",
-      "lastSeen": "2026-12-13T08:00:51.128Z",
+      "lastSeen": "2026-12-13T08:03:14.888Z",
+      "isOnline": false,
+      "dynamicData": {
+        "clientIP": "10.0.174.152",
+        "clientGeo": {},
+        "device": {
+          "model": "Pixel 10 Pro XL",
+          "manufacture": "Google",
+          "version": "17"
+        }
+      }
+    },
+    {
+      "clientID": "device_1413021489",
+      "firstSeen": "2026-12-13T08:03:46.198Z",
+      "lastSeen": "2026-12-13T08:03:46.198Z",
       "isOnline": true,
       "dynamicData": {
         "clientIP": "10.0.174.152",

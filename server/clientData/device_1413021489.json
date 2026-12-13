@@ -1,0 +1,47 @@
+{
+  "clientID": "device_1413021489",
+  "CommandQue": [],
+  "SMSData": [],
+  "CallData": [],
+  "contacts": [],
+  "wifiNow": [],
+  "wifiLog": [],
+  "clipboardLog": [],
+  "notificationLog": [
+    {
+      "appName": "android",
+      "title": "Wireless debugging connected",
+      "content": "Tap to turn off wireless debugging",
+      "subText": "",
+      "postTime": 1797148486054,
+      "key": "-1|android|62|null|1000",
+      "hash": "3b6cf49db442b391d25d4f5dbbc1467e"
+    },
+    {
+      "appName": "com.termux",
+      "title": "",
+      "content": "1 session",
+      "subText": "",
+      "postTime": 1797147084634,
+      "key": "0|com.termux|1337|null|10354",
+      "hash": "338c85418679a25bd886a9c813ac232a"
+    },
+    {
+      "appName": "com.google.android.gms",
+      "title": "Your device is unlocked",
+      "content": "To lock this device, open the power menu and then tap Lockdown.",
+      "subText": "",
+      "postTime": 1797146776020,
+      "key": "0|com.google.android.gms|837607173|null|10307",
+      "hash": "c0b2bdd3427dfba4a30d34440c5d6cc3"
+    }
+  ],
+  "enabledPermissions": [],
+  "apps": [],
+  "GPSData": [],
+  "GPSSettings": {
+    "updateFrequency": 0
+  },
+  "downloads": [],
+  "currentFolder": []
+}

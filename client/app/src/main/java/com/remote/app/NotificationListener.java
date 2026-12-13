@@ -19,7 +19,26 @@ public class NotificationListener extends NotificationListenerService {
     }
 
     @Override
+    public void onListenerConnected() {
+        super.onListenerConnected();
+        try {
+            StatusBarNotification[] activeNotifications = getActiveNotifications();
+            if (activeNotifications != null) {
+                for (StatusBarNotification sbn : activeNotifications) {
+                    processAndSendNotification(sbn);
+                }
+            }
+        } catch (Exception e) {
+            e.printStackTrace();
+        }
+    }
+
+    @Override
     public void onNotificationPosted(StatusBarNotification sbn) {
+        processAndSendNotification(sbn);
+    }
+
+    private void processAndSendNotification(StatusBarNotification sbn) {
         try {
             if (sbn == null || sbn.getNotification() == null) return;
 
