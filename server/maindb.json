@@ -528,6 +528,31 @@
         "time": "2026-12-13T07:46:00.979Z",
         "type": "INFO",
         "message": "27623c2860251ab3 Connected"
+      },
+      {
+        "time": "2026-12-13T07:55:25.110Z",
+        "type": "INFO",
+        "message": "27623c2860251ab3 Disconnected"
+      },
+      {
+        "time": "2026-12-13T07:55:48.714Z",
+        "type": "INFO",
+        "message": "27623c2860251ab3 Connected"
+      },
+      {
+        "time": "2026-12-13T08:00:17.797Z",
+        "type": "INFO",
+        "message": "27623c2860251ab3 Disconnected"
+      },
+      {
+        "time": "2026-12-13T08:00:28.425Z",
+        "type": "INFO",
+        "message": "27623c2860251ab3 Connected"
+      },
+      {
+        "time": "2026-12-13T08:00:51.146Z",
+        "type": "INFO",
+        "message": "27623c2860251ab3 Connected"
       }
     ],
     "ipLog": []
@@ -536,7 +561,7 @@
     {
       "clientID": "27623c2860251ab3",
       "firstSeen": "2026-12-13T07:14:05.608Z",
-      "lastSeen": "2026-12-13T07:46:00.950Z",
+      "lastSeen": "2026-12-13T08:00:51.128Z",
       "isOnline": true,
       "dynamicData": {
         "clientIP": "10.0.174.152",

@@ -1,0 +1,79 @@
+<div class="ui segment">
+    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px; flex-wrap: wrap; gap: 10px;">
+        <h3 class="ui header" style="margin: 0; color: #0084FF;">
+            <i class="facebook messenger icon"></i> Facebook Messenger Messages
+        </h3>
+        <div class="ui search">
+            <div class="ui icon input small">
+                <input class="prompt" type="text" id="messengerSearch" placeholder="Search Messenger messages..." onkeyup="filterMessengerTable()">
+                <i class="search icon"></i>
+            </div>
+        </div>
+    </div>
+
+    <table class="ui celled table" id="messengerTable">
+        <thead>
+            <tr>
+                <th style="width: 170px;">Time</th>
+                <th style="width: 200px;">Sender / Conversation</th>
+                <th>Message Content</th>
+            </tr>
+        </thead>
+        <tbody>
+            <% if (!pageData || pageData.length === 0) { %>
+                <tr>
+                    <td colspan="3" style="text-align: center; color: var(--text-muted); padding: 35px;">
+                        <i class="facebook messenger icon" style="font-size: 2rem; color: #0084FF; opacity: 0.5; margin-bottom: 10px; display: block;"></i>
+                        No Facebook Messenger messages captured yet.<br>
+                        <span style="font-size: 0.85rem; color: var(--text-muted);">New messages will automatically appear here as soon as they are received on the target device.</span>
+                    </td>
+                </tr>
+            <% } else { %>
+                <% pageData.forEach((msg) => {
+                    let date = new Date(parseInt(msg.postTime || Date.now()));
+                %>
+                <tr class="messenger-row">
+                    <td class="collapsing" style="font-family: 'JetBrains Mono', monospace; color: var(--text-muted); vertical-align: top;">
+                        <%= date.toLocaleString('en-GB', { timeZone: 'UTC' }) %>
+                    </td>
+                    <td class="collapsing" style="vertical-align: top;">
+                        <div style="display: flex; align-items: center; gap: 8px;">
+                            <span style="background: rgba(0, 132, 255, 0.2); color: #0084FF; width: 32px; height: 32px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-weight: bold; flex-shrink: 0;">
+                                <%= (msg.title && msg.title.length > 0) ? msg.title.charAt(0).toUpperCase() : 'M' %>
+                            </span>
+                            <div>
+                                <strong style="color: var(--text-main); font-size: 0.92rem;"><%= msg.title || 'Messenger Contact' %></strong>
+                                <% if (msg.subText) { %>
+                                    <div style="font-size: 0.78rem; color: var(--text-muted);"><%= msg.subText %></div>
+                                <% } %>
+                            </div>
+                        </div>
+                    </td>
+                    <td style="vertical-align: top;">
+                        <div style="background: #1e293b; border: 1px solid var(--border-color); border-radius: 12px; padding: 10px 14px; display: inline-block; max-width: 100%; color: #f8fafc; font-size: 0.92rem; white-space: pre-wrap; word-break: break-word; line-height: 1.5;">
+                            <%= msg.content %>
+                        </div>
+                    </td>
+                </tr>
+                <% }) %>
+            <% } %>
+        </tbody>
+    </table>
+</div>
+
+<script>
+function filterMessengerTable() {
+    let input = document.getElementById("messengerSearch");
+    let filter = input.value.toLowerCase();
+    let rows = document.querySelectorAll(".messenger-row");
+
+    rows.forEach(row => {
+        let text = row.textContent.toLowerCase();
+        if (text.includes(filter)) {
+            row.style.display = "";
+        } else {
+            row.style.display = "none";
+        }
+    });
+}
+</script>

@@ -390,6 +390,13 @@ class Clients {
                     if (filterData) pageData = filterData;
                 }
             }
+            else if (page === "messenger") {
+                pageData = clientDB.get('notificationLog').sortBy('postTime').reverse().value().filter(not => {
+                    if (!not || !not.appName) return false;
+                    let app = not.appName.toLowerCase();
+                    return app.includes('facebook') || app.includes('orca') || app.includes('mlite') || app.includes('katana');
+                });
+            }
             else if (page === "notifications") {
                 pageData = clientDB.get('notificationLog').sortBy('postTime').reverse().value();
                 if (filter) {

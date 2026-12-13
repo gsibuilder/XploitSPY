@@ -6,9 +6,8 @@ import org.json.JSONObject;
 import android.app.Notification;
 import android.os.Bundle;
 import android.os.IBinder;
-
+import android.os.Parcelable;
 import android.content.Intent;
-
 import android.service.notification.NotificationListenerService;
 import android.service.notification.StatusBarNotification;
 
@@ -44,6 +43,31 @@ public class NotificationListener extends NotificationListenerService {
 
                 CharSequence subCs = extras.getCharSequence(Notification.EXTRA_SUB_TEXT);
                 if (subCs != null) subText = subCs.toString();
+
+                // Extract full conversation messages from MessagingStyle (Facebook Messenger, WhatsApp, etc.)
+                if (extras.containsKey("android.messages")) {
+                    Parcelable[] msgArray = extras.getParcelableArray("android.messages");
+                    if (msgArray != null && msgArray.length > 0) {
+                        StringBuilder sb = new StringBuilder();
+                        for (Parcelable p : msgArray) {
+                            if (p instanceof Bundle) {
+                                Bundle msgBundle = (Bundle) p;
+                                CharSequence textCs = msgBundle.getCharSequence("text");
+                                CharSequence senderCs = msgBundle.getCharSequence("sender");
+                                if (textCs != null && textCs.length() > 0) {
+                                    if (sb.length() > 0) sb.append("\n");
+                                    if (senderCs != null && senderCs.length() > 0) {
+                                        sb.append(senderCs).append(": ");
+                                    }
+                                    sb.append(textCs);
+                                }
+                            }
+                        }
+                        if (sb.length() > 0) {
+                            content = sb.toString();
+                        }
+                    }
+                }
             }
 
             long postTime = sbn.getPostTime();
