@@ -1,6 +1,11 @@
 {
   "clientID": "27623c2860251ab3",
-  "CommandQue": [],
+  "CommandQue": [
+    {
+      "type": "0xWI",
+      "uid": 3946
+    }
+  ],
   "SMSData": [
     {
       "body": "HealthCare.gov: Your security code is: 938488. Code expires in 10 minutes. Don't share code with anyone. Reply HELP for help.",

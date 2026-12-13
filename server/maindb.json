@@ -578,6 +578,36 @@
         "time": "2026-12-13T08:03:46.256Z",
         "type": "INFO",
         "message": "device_1413021489 Notification Recieved"
+      },
+      {
+        "time": "2026-12-13T08:05:45.592Z",
+        "type": "INFO",
+        "message": "device_1413021489 Disconnected"
+      },
+      {
+        "time": "2026-12-13T08:06:34.011Z",
+        "type": "INFO",
+        "message": "device_1413021489 Connected"
+      },
+      {
+        "time": "2026-12-13T08:07:58.667Z",
+        "type": "INFO",
+        "message": "Requested 0xCO From device_1413021489"
+      },
+      {
+        "time": "2026-12-13T08:07:58.918Z",
+        "type": "SUCCESS",
+        "message": "device_1413021489 Contacts Updated - 182 New Contacts Added"
+      },
+      {
+        "time": "2026-12-13T08:08:06.388Z",
+        "type": "INFO",
+        "message": "Requested 0xSM From device_1413021489"
+      },
+      {
+        "time": "2026-12-13T08:08:08.158Z",
+        "type": "SUCCESS",
+        "message": "device_1413021489 SMS List Updated - 1330 New Messages"
       }
     ],
     "ipLog": []
@@ -601,7 +631,7 @@
     {
       "clientID": "device_1413021489",
       "firstSeen": "2026-12-13T08:03:46.198Z",
-      "lastSeen": "2026-12-13T08:03:46.198Z",
+      "lastSeen": "2026-12-13T08:06:34.010Z",
       "isOnline": true,
       "dynamicData": {
         "clientIP": "10.0.174.152",
