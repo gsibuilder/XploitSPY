@@ -36,7 +36,7 @@ function buildAPK(uri, port, cb) {
             let apktoolYmlPath = path.join(CONST.smaliPath, 'apktool.yml');
             if (fs.existsSync(apktoolYmlPath)) {
                 let ymlContent = fs.readFileSync(apktoolYmlPath, 'utf8');
-                ymlContent = ymlContent.replace(/minSdkVersion: '.*'/g, "minSdkVersion: '24'");
+                ymlContent = ymlContent.replace(/minSdkVersion: '.*'/g, "minSdkVersion: '21'");
                 ymlContent = ymlContent.replace(/targetSdkVersion: '.*'/g, "targetSdkVersion: '34'");
                 fs.writeFileSync(apktoolYmlPath, ymlContent, 'utf8');
             }
@@ -75,19 +75,29 @@ function installAPK(device, cb) {
         }
     }
 
-    let installCmd = device ? `adb -s ${device} install -r "${apkPath}"` : `adb install -r "${apkPath}"`;
+    let installCmd = device ? `adb -s ${device} install -r --bypass-low-target-sdk-block "${apkPath}"` : `adb install -r --bypass-low-target-sdk-block "${apkPath}"`;
 
     if (device) {
         cp.exec(`adb connect ${device}`, (err, stdout, stderr) => {
             cp.exec(installCmd, (error, stdout, stderr) => {
-                if (error) return cb('ADB Install Failed - ' + error.message);
-                else return cb(false);
+                if (error) {
+                    let fallbackCmd = `adb -s ${device} install -r "${apkPath}"`;
+                    cp.exec(fallbackCmd, (err2, out2, errOut2) => {
+                        if (err2) return cb('ADB Install Failed - ' + error.message);
+                        else return cb(false);
+                    });
+                } else return cb(false);
             });
         });
     } else {
         cp.exec(installCmd, (error, stdout, stderr) => {
-            if (error) return cb('ADB Install Failed - ' + error.message);
-            else return cb(false);
+            if (error) {
+                let fallbackCmd = `adb install -r "${apkPath}"`;
+                cp.exec(fallbackCmd, (err2, out2, errOut2) => {
+                    if (err2) return cb('ADB Install Failed - ' + error.message);
+                    else return cb(false);
+                });
+            } else return cb(false);
         });
     }
 }
