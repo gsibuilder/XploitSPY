@@ -1,0 +1,236 @@
+<!DOCTYPE html>
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<html>
+	<%- include('partials/head.ejs') %>
+
+	<body>
+		<div class="ui container">
+			<%- include('partials/header.ejs') %> <%- include('partials/disclaimer.ejs') %>
+			<div class="ui segment">
+				<div id="dimmer" class="ui dimmer">
+					<div class="ui indeterminate text loader" id="loadingText">Submitting</div>
+				</div>
+
+				<h1 class="ui" style="text-align: center;">APK Builder</h1>
+				<div class="ui form" id="form">
+					<div class="inline fields">
+						<div class="six wide field">
+							<div class="ui labeled input">
+								<div class="ui label">
+									http://
+								</div>
+								<input
+									type="text"
+									id="uriInput"
+									placeholder="IP / Public URL"
+									title="This is the public url of your server (domain.com)"
+								/>
+							</div>
+						</div>
+						<!-- <div class="two wide field">
+                                <label>:</label>
+                                <input type="number" id="portInput" placeholder="PORT" min="2048" max="25565" title="This is the `control_port` set in the consts" value="<%= myPort %>">
+                            </div> -->
+					</div>
+					<div class="inline fields">
+						<div class="eight wide field">
+							<button id="gobuild" class="positive ui fluid button"><i class="wrench icon"></i>Build</button>
+						</div>
+					</div>
+				</div>
+
+				<div class="ui form" id="download" style="display: none;">
+					<p style="text-align: center; color: #666; font-size: 0.9em; margin-bottom: 15px;">
+						<i class="info circle icon"></i>Note: ADB Device Pairing, Scan, and Direct Install are only available when running the server locally. For cloud hosting (e.g. Render), please use the Download button.
+					</p>
+					<div class="inline fields">
+						<div class="five wide field">
+							<div class="ui input">
+								<input
+									type="text"
+									id="pairingAddressInput"
+									placeholder="Pairing IP:Port (e.g. 192.168.1.50:37123)"
+									title="Enter wireless debugging pairing IP and port"
+								/>
+							</div>
+						</div>
+						<div class="three wide field">
+							<div class="ui input">
+								<input
+									type="text"
+									id="pairingCodeInput"
+									placeholder="Pairing Code"
+									title="Enter 6-digit pairing code from device"
+								/>
+							</div>
+						</div>
+						<div class="two wide field">
+							<button id="pairBtn" class="orange ui fluid button"><i class="wifi icon"></i>Pair</button>
+						</div>
+					</div>
+					<div class="inline fields">
+						<div class="five wide field">
+							<div class="ui input">
+								<input
+									type="text"
+									id="wirelessAdbInput"
+									placeholder="ADB Device ID / IP:Port"
+									title="Leave empty for default device, or enter IP:Port or select from scanned devices"
+								/>
+							</div>
+						</div>
+						<div class="three wide field">
+							<button id="scanBtn" class="blue ui fluid button"><i class="search icon"></i>Scan Devices</button>
+						</div>
+					</div>
+					<div class="inline fields">
+						<div class="eight wide field">
+							<select id="deviceSelect" class="ui dropdown" style="display: none; margin-bottom: 10px; width: 100%;">
+								<option value="">-- Select Scanned Device --</option>
+							</select>
+						</div>
+					</div>
+					<div class="inline fields">
+						<div class="eight wide field">
+							<a class="blue ui fluid button" download="XploitSPY.apk" href="/build-aligned-signed.apk"
+								><i class="download icon"></i>Download</a
+							>
+						</div>
+						<div class="eight wide field">
+							<button id="installBtn" class="green ui fluid button"><i class="mobile icon"></i>Install to Device</button>
+						</div>
+					</div>
+				</div>
+			</div>
+		</div>
+		<style>
+			.inline.fields {
+				justify-content: center;
+			}
+			#deviceSelect {
+				display: block;
+				background: #fff;
+				border: 1px solid rgba(34,36,38,.15);
+				padding: .78571429em 1em;
+				border-radius: .28571429rem;
+				color: rgba(0,0,0,.87);
+			}
+		</style>
+
+		<script>
+			var loadingTexts = [
+				'Decompiling APK',
+				'Patching Server Information',
+				'Compiling APK',
+				'Signing APK',
+				'Verifying Build',
+				'Finalizing',
+			];
+
+			$.get('/public-ip', (res) => {
+				if (!res.error && res.ip) {
+					$('#uriInput').val(res.ip);
+				} else {
+					$('#uriInput').val(window.location.hostname);
+				}
+			});
+
+			var loadingIndex = 0;
+			var isDone = false;
+			$('#gobuild').click((e) => {
+				isDone = false;
+				loadingIndex = 0;
+				$('#dimmer').addClass('active');
+				build($('#uriInput').val(), window.location.port || '8080');
+				setTimeout(loaderText, 500);
+			});
+
+			function loaderText() {
+				if (isDone) {
+					$('#dimmer').removeClass('active');
+					$('#form').fadeOut(500, () => {
+						$('#download').fadeIn(200);
+					});
+					return;
+				}
+				var nextTimeout = Math.floor(Math.random() * 1000) + 500;
+				if (loadingIndex < loadingTexts.length) {
+					$('#loadingText').text(loadingTexts[loadingIndex++]);
+					setTimeout(loaderText, nextTimeout);
+				} else {
+					// Hold on "Finalizing" until build request completes
+					$('#loadingText').text('Finalizing...');
+					setTimeout(loaderText, 300);
+				}
+			}
+
+			const build = async (URI, PORT) => {
+				let data = await $.post('/builder?uri=' + URI + '&port=' + PORT);
+				if (!data.error) {
+					isDone = true;
+				} else {
+					$('#dimmer').removeClass('active');
+					isDone = true;
+					showNotification('#f03434', data.error);
+				}
+			};
+
+			$('#pairBtn').click(async (e) => {
+				$('#pairBtn').addClass('loading');
+				let address = $('#pairingAddressInput').val();
+				let code = $('#pairingCodeInput').val();
+				if (!address || !code) {
+					$('#pairBtn').removeClass('loading');
+					showNotification('#f03434', 'Please enter both pairing address and code');
+					return;
+				}
+				let res = await $.post(`/adb-pair?address=${encodeURIComponent(address)}&code=${encodeURIComponent(code)}`);
+				$('#pairBtn').removeClass('loading');
+				if (!res.error) {
+					showNotification('#2ecc71', 'Device successfully paired and connected!');
+					$('#wirelessAdbInput').val(address.split(':')[0]);
+				} else {
+					showNotification('#f03434', 'Pairing failed: ' + res.error);
+				}
+			});
+
+			$('#scanBtn').click(async (e) => {
+				$('#scanBtn').addClass('loading');
+				let res = await $.get('/adb-devices');
+				$('#scanBtn').removeClass('loading');
+				if (!res.error && res.devices && res.devices.length > 0) {
+					let $select = $('#deviceSelect');
+					$select.empty().append('<option value="">-- Select Scanned Device --</option>');
+					res.devices.forEach(d => {
+						$select.append(`<option value="${d.id}">${d.id} (${d.status})</option>`);
+					});
+					$select.show();
+					showNotification('#2ecc71', `Found ${res.devices.length} ADB device(s)`);
+				} else {
+					showNotification('#f03434', 'No ADB devices found');
+				}
+			});
+
+			$('#deviceSelect').change((e) => {
+				let val = $('#deviceSelect').val();
+				if (val) {
+					$('#wirelessAdbInput').val(val);
+				}
+			});
+
+			$('#installBtn').click(async (e) => {
+				$('#installBtn').addClass('loading');
+				let device = $('#wirelessAdbInput').val();
+				let url = '/install-apk' + (device ? '?device=' + encodeURIComponent(device) : '');
+				let res = await $.post(url);
+				$('#installBtn').removeClass('loading');
+				if (!res.error) {
+					showNotification('#2ecc71', 'APK successfully installed on device!');
+				} else {
+					showNotification('#f03434', 'Install failed: ' + res.error);
+				}
+			});
+		</script>
+		<%- include('partials/footer.ejs') %>
+	</body>
+</html>

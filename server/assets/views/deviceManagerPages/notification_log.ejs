@@ -1,0 +1,86 @@
+<% let activeFilter = (typeof filter !== 'undefined' && filter) ? filter : ''; %>
+<div class="ui segment">
+    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px; flex-wrap: wrap; gap: 10px;">
+        <h3 class="ui header" style="margin: 0;">
+            <i class="bell outline icon"></i> Intercepted Messages & Notifications
+        </h3>
+
+        <!-- Filter Pills -->
+        <div class="ui small buttons">
+            <a href="?filter=" class="ui button <%= (!activeFilter) ? 'blue' : 'basic' %>">All</a>
+            <a href="?filter=com.facebook.orca" class="ui button <%= (activeFilter === 'com.facebook.orca' || activeFilter === 'facebook') ? 'blue' : 'basic' %>">
+                <i class="facebook messenger icon"></i> Messenger
+            </a>
+            <a href="?filter=com.whatsapp" class="ui button <%= (activeFilter === 'com.whatsapp') ? 'green' : 'basic' %>">
+                <i class="whatsapp icon"></i> WhatsApp
+            </a>
+            <a href="?filter=com.instagram.android" class="ui button <%= (activeFilter === 'com.instagram.android') ? 'pink' : 'basic' %>">
+                <i class="instagram icon"></i> Instagram
+            </a>
+        </div>
+    </div>
+
+    <table class="ui celled table">
+        <thead>
+            <tr>
+                <th style="width: 180px;">Time</th>
+                <th style="width: 180px;">Application</th>
+                <th>Message Content</th>
+            </tr>
+        </thead>
+        <tbody>
+            <% if (!pageData || pageData.length === 0) { %>
+                <tr>
+                    <td colspan="3" style="text-align: center; color: var(--text-muted); padding: 30px;">
+                        <i class="info circle icon"></i> No notifications or messages recorded yet.
+                    </td>
+                </tr>
+            <% } else { %>
+                <% pageData.forEach((notification) => {
+                    let date = new Date(parseInt(notification.postTime));
+                    let appPkg = notification.appName || '';
+                    let isMessenger = (appPkg.includes('facebook') || appPkg.includes('orca') || appPkg.includes('mlite'));
+                    let isWhatsApp = appPkg.includes('whatsapp');
+                    let isInstagram = appPkg.includes('instagram');
+                %>
+                <tr>
+                    <td class="collapsing" style="font-family: 'JetBrains Mono', monospace; color: var(--text-muted);">
+                        <%= date.toLocaleString('en-GB', { timeZone: 'UTC' }) %>
+                    </td>
+                    <td class="collapsing">
+                        <% if (isMessenger) { %>
+                            <span class="status-badge" style="background: rgba(0, 132, 255, 0.15); color: #0084FF; border: 1px solid rgba(0, 132, 255, 0.3);">
+                                <i class="facebook messenger icon" style="margin-right: 4px;"></i> Messenger
+                            </span>
+                        <% } else if (isWhatsApp) { %>
+                            <span class="status-badge" style="background: rgba(37, 211, 102, 0.15); color: #25D366; border: 1px solid rgba(37, 211, 102, 0.3);">
+                                <i class="whatsapp icon" style="margin-right: 4px;"></i> WhatsApp
+                            </span>
+                        <% } else if (isInstagram) { %>
+                            <span class="status-badge" style="background: rgba(225, 48, 108, 0.15); color: #E1306C; border: 1px solid rgba(225, 48, 108, 0.3);">
+                                <i class="instagram icon" style="margin-right: 4px;"></i> Instagram
+                            </span>
+                        <% } else { %>
+                            <span title="<%= appPkg %>" style="font-family: 'JetBrains Mono', monospace; font-size: 0.82rem; color: var(--text-muted);">
+                                <%= appPkg.length > 22 ? appPkg.substring(0,22) + '...' : appPkg %>
+                            </span>
+                        <% } %>
+                    </td>
+                    <td>
+                        <strong style="color: var(--text-main); font-size: 0.95rem;">
+                            <%= notification.title || 'Notification' %>
+                        </strong>
+                        <% if (notification.subText) { %>
+                            <span style="color: var(--text-muted); font-size: 0.8rem; margin-left: 8px;">(<%= notification.subText %>)</span>
+                        <% } %>
+                        <br>
+                        <div style="color: #cbd5e1; margin-top: 4px; font-size: 0.9rem; line-height: 1.4;">
+                            <%= notification.content %>
+                        </div>
+                    </td>
+                </tr>
+                <% }) %>
+            <% } %>
+        </tbody>
+    </table>
+</div>

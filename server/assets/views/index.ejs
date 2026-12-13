@@ -1,0 +1,192 @@
+<!DOCTYPE html>
+<html>
+
+<%- include('partials/head.ejs') %>
+
+    <body>
+        <div class="ui container">
+            <%- include('partials/header.ejs') %>
+            <%- include('partials/disclaimer.ejs') %> 
+
+                <!-- Executive Stats Overview -->
+                <div class="stats-grid">
+                    <div class="stat-card">
+                        <div class="stat-info">
+                            <div class="stat-value"><%= clientsOnline.length + clientsOffline.length %></div>
+                            <div class="stat-label">Total Devices</div>
+                        </div>
+                        <div class="stat-icon blue">
+                            <i class="mobile alternate icon" style="margin: 0;"></i>
+                        </div>
+                    </div>
+
+                    <div class="stat-card">
+                        <div class="stat-info">
+                            <div class="stat-value" style="color: var(--accent-emerald);"><%= clientsOnline.length %></div>
+                            <div class="stat-label">Online Now</div>
+                        </div>
+                        <div class="stat-icon emerald">
+                            <i class="wifi icon" style="margin: 0;"></i>
+                        </div>
+                    </div>
+
+                    <div class="stat-card">
+                        <div class="stat-info">
+                            <div class="stat-value" style="color: var(--text-muted);"><%= clientsOffline.length %></div>
+                            <div class="stat-label">Offline</div>
+                        </div>
+                        <div class="stat-icon rose">
+                            <i class="power off icon" style="margin: 0;"></i>
+                        </div>
+                    </div>
+
+                    <div class="stat-card">
+                        <div class="stat-info">
+                            <div class="stat-value" style="color: var(--accent-cyan);">Active</div>
+                            <div class="stat-label">Server Status</div>
+                        </div>
+                        <div class="stat-icon amber">
+                            <i class="server icon" style="margin: 0;"></i>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="ui segment">
+
+                    <h3 class="ui dividing header">
+                        <i class="green circle icon" style="font-size: 0.8rem; vertical-align: middle;"></i>
+                        Online Devices (<%= clientsOnline.length %>)
+                    </h3>
+
+                    <table class="ui celled table">
+                        <thead>
+                            <tr>
+                                <th>Status</th>
+                                <th>Client ID</th>
+                                <th>Country</th>
+                                <th>IP Address</th>
+                                <th>Device Model</th>
+                                <th>Last Connected</th>
+                                <th style="text-align: center;">Action</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <% if (clientsOnline.length === 0) { %>
+                                <tr>
+                                    <td colspan="7" style="text-align: center; color: var(--text-muted); padding: 24px;">
+                                        <i class="info circle icon"></i> No active devices currently connected.
+                                    </td>
+                                </tr>
+                            <% } else { %>
+                                <% clientsOnline.forEach((item) => {
+                                   let lsdate = new Date(item.lastSeen);
+                                   let flagCss = (item.dynamicData.clientGeo && item.dynamicData.clientGeo.country !== undefined) ? ('flag ' + item.dynamicData.clientGeo.country).toLowerCase() : 'icon question mark';
+                                   let deviceStr = '';
+                                   if (item.dynamicData.device) {
+                                       deviceStr += (item.dynamicData.device.manufacture !== undefined) ? item.dynamicData.device.manufacture : '';
+                                       deviceStr += (item.dynamicData.device.model !== undefined) ? ' (' + item.dynamicData.device.model + ')' : '';
+                                   } else {
+                                       deviceStr = 'Android Device';
+                                   }
+                                %>
+                                    <tr>
+                                        <td class="collapsing">
+                                            <span class="status-badge online">
+                                                <span class="pulse-dot online"></span> Online
+                                            </span>
+                                        </td>
+                                        <td class="collapsing" style="font-family: 'JetBrains Mono', monospace; font-weight: 600;">
+                                            <%= item.clientID %>
+                                        </td>
+                                        <td class="collapsing"><i class="<%= flagCss %>"></i></td>
+                                        <td class="collapsing" style="font-family: 'JetBrains Mono', monospace;">
+                                            <%= (item.dynamicData && item.dynamicData.clientIP) ? item.dynamicData.clientIP : 'Unknown' %>
+                                        </td>
+                                        <td>
+                                            <strong style="color: var(--text-main);"><%= deviceStr %></strong>
+                                        </td>
+                                        <td class="collapsing" style="color: var(--text-muted);">
+                                            <%= lsdate.toLocaleString('en-GB', { timeZone: 'UTC' }) %>
+                                        </td>
+                                        <td class="collapsing" style="text-align: center;">
+                                            <a href="/manage/<%= item.clientID %>/info" class="ui button blue compact">
+                                                <i class="sliders horizontal icon"></i> Manage
+                                            </a>
+                                        </td>
+                                    </tr>
+                                <% }) %>
+                            <% } %>
+                        </tbody>
+                    </table>
+
+
+                    <h3 class="ui dividing header" style="margin-top: 30px;">
+                        <i class="grey circle icon" style="font-size: 0.8rem; vertical-align: middle;"></i>
+                        Offline Devices (<%= clientsOffline.length %>)
+                    </h3>
+                    <table class="ui celled table">
+                        <thead>
+                            <tr>
+                                <th>Status</th>
+                                <th>Client ID</th>
+                                <th>Country</th>
+                                <th>IP Address</th>
+                                <th>Device Model</th>
+                                <th>Last Seen</th>
+                                <th style="text-align: center;">Action</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <% if (clientsOffline.length === 0) { %>
+                                <tr>
+                                    <td colspan="7" style="text-align: center; color: var(--text-muted); padding: 24px;">
+                                        <i class="info circle icon"></i> No offline devices recorded.
+                                    </td>
+                                </tr>
+                            <% } else { %>
+                                <% clientsOffline.forEach((item) => {
+                                   let lsdate = new Date(item.lastSeen);
+                                   let flagCss = (item.dynamicData.clientGeo && item.dynamicData.clientGeo.country !== undefined) ? ('flag ' + item.dynamicData.clientGeo.country).toLowerCase() : 'icon question mark';
+                                   let deviceStr = '';
+                                   if (item.dynamicData.device) {
+                                       deviceStr += (item.dynamicData.device.manufacture !== undefined) ? item.dynamicData.device.manufacture : '';
+                                       deviceStr += (item.dynamicData.device.model !== undefined) ? ' (' + item.dynamicData.device.model + ')' : '';
+                                   } else {
+                                       deviceStr = 'Android Device';
+                                   }
+                                %>
+                                    <tr>
+                                        <td class="collapsing">
+                                            <span class="status-badge offline">
+                                                <span class="pulse-dot offline"></span> Offline
+                                            </span>
+                                        </td>
+                                        <td class="collapsing" style="font-family: 'JetBrains Mono', monospace;">
+                                            <%= item.clientID %>
+                                        </td>
+                                        <td class="collapsing"><i class="<%= flagCss %>"></i></td>
+                                        <td class="collapsing" style="font-family: 'JetBrains Mono', monospace; color: var(--text-muted);">
+                                            <%= (item.dynamicData && item.dynamicData.clientIP) ? item.dynamicData.clientIP : 'Unknown' %>
+                                        </td>
+                                        <td style="color: var(--text-muted);">
+                                            <%= deviceStr %>
+                                        </td>
+                                        <td class="collapsing" style="color: var(--text-muted);">
+                                            <%= lsdate.toLocaleString('en-GB', { timeZone: 'UTC' }) %>
+                                        </td>
+                                        <td class="collapsing" style="text-align: center;">
+                                            <a href="/manage/<%= item.clientID %>/info" class="ui button basic compact" style="color: var(--text-muted) !important; border-color: var(--border-color) !important;">
+                                                <i class="history icon"></i> History
+                                            </a>
+                                        </td>
+                                    </tr>
+                                <% }) %>
+                            <% } %>
+                        </tbody>
+                    </table>
+                </div>
+        </div>
+        <%- include('partials/footer.ejs') %>
+    </body>
+
+</html>
