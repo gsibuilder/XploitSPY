@@ -2,7 +2,7 @@
   "admin": {
     "username": "admin",
     "password": "5f4dcc3b5aa765d61d8327deb882cf99",
-    "loginToken": "3f3a030c7c03b92026f83defaf4de4f8",
+    "loginToken": "ac1e9c353b5914b8e08a7a5354ccd364",
     "logs": [
       {
         "time": "2020-01-11T15:23:07.971Z",
@@ -608,9 +608,20 @@
         "time": "2026-12-13T08:08:08.158Z",
         "type": "SUCCESS",
         "message": "device_1413021489 SMS List Updated - 1330 New Messages"
+      },
+      {
+        "time": "2026-12-13T08:15:17.158Z",
+        "type": "INFO",
+        "message": "device_1413021489 Connected"
+      },
+      {
+        "time": "2026-12-13T08:15:20.703Z",
+        "type": "INFO",
+        "message": "Requested 0xWI From device_1413021489"
       }
     ],
-    "ipLog": []
+    "ipLog": [],
+    "disclaimerAccepted": true
   },
   "clients": [
     {
@@ -631,7 +642,7 @@
     {
       "clientID": "device_1413021489",
       "firstSeen": "2026-12-13T08:03:46.198Z",
-      "lastSeen": "2026-12-13T08:06:34.010Z",
+      "lastSeen": "2026-12-13T08:15:17.156Z",
       "isOnline": true,
       "dynamicData": {
         "clientIP": "10.0.174.152",
